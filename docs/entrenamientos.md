@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Permitir que el usuario elija un entrenamiento y que la extensión complete el minijuego en la pestaña del juego. Como primera versión, se propone que el usuario abra el entrenamiento y active la extensión. Una vez comprobadas las seis modalidades, se podrá añadir la opción «Entrenar plantilla» para recorrer los Pokémon disponibles.
+Permitir que el usuario abra un entrenamiento individual o prepare un plan desde la pantalla Entreno. El plan muestra toda la plantilla, permite asignar una modalidad a cada Pokémon disponible y ejecuta las rondas seleccionadas con un solo inicio. Antes de cada ronda se vuelve a comprobar la disponibilidad del jugador mediante su identificador.
 
 ## Reglas y comportamiento esperado
 

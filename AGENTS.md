@@ -1,33 +1,40 @@
-# PokeSoccer Extension
+# Extensión de entrenamiento de PokeSoccer
 
-El proyecto es una extensión de navegador para completar los minijuegos de entrenamiento de PokeSoccer. En la primera versión, el usuario abre el entrenamiento y la extensión comienza automáticamente. La opción «Entrenar plantilla» queda para después de validar las seis modalidades.
+La extensión usa Manifest V3 y JavaScript sin compilación. Carga la raíz del proyecto como extensión descomprimida en Brave o Chrome. Después de editar el código, recarga la extensión y la pestaña de PokeSoccer.
 
 ## Estructura
 
 | Ruta | Responsabilidad |
 | --- | --- |
-| [docs/entrenamientos.md](docs/entrenamientos.md) | Especificación de las modalidades, plan de implementación y criterios de aceptación. |
-| `src/content/` | Detección del minijuego y ejecución de las pulsaciones en la pestaña del juego. |
-| `src/popup/` | Interfaz de la extensión con los controles de inicio y parada. |
-| `tests/manual/` | Pasos de prueba y observaciones de las rondas verificadas en el navegador. |
+| `manifest.json` | Define los orígenes y carga `planner.js` antes de `training.js`, que inicializa el planificador. |
+| `src/content/planner.js` y `planner.css` | Integran «Planificar entreno» en la pantalla Entreno, muestran las estadísticas y gestionan el orden de las rondas. |
+| `src/content/training.js` | Detecta el tablero, ejecuta las pulsaciones y responde a las órdenes del popup. |
+| `src/popup/` | Muestra el estado y el progreso y permite pausar o reanudar la automatización en la pestaña activa. |
+| [docs/entrenamientos.md](docs/entrenamientos.md) | Describe las seis modalidades y sus criterios de aceptación. |
+| [tests/manual/entrenamientos.md](tests/manual/entrenamientos.md) | Recoge resultados observados en local y en el juego, y las verificaciones pendientes. |
 
-La extensión usa Manifest V3 y JavaScript sin compilación. Carga la raíz del proyecto como extensión descomprimida en un navegador Chromium. Recarga PokeSoccer y abre el entrenamiento elegido. La extensión espera desde la carga de la pestaña y vuelve a esperar tras cada ronda. El popup permite pausar y reanudar la automatización en esa pestaña.
+## Comportamiento que se debe conservar
 
-## Pautas de trabajo
+- Una ronda abierta manualmente empieza al aparecer el tablero. En un plan, «Comenzar entrenamiento» ejecuta las asignaciones en orden y espera el resultado y la vuelta a Entreno antes de abrir la siguiente ronda.
+- Identifica a cada Pokémon por `data-tp`, incluso si varios comparten nombre. Muestra toda la plantilla, respeta «Omitir» y comprueba la disponibilidad otra vez antes de empezar cada ronda.
+- En el desplegable, vincula cada modalidad por `data-ts` con la estadística y el valor que muestra el juego para el Pokémon seleccionado. Si el dato falta, muestra «sin dato».
+- Reutiliza el detector que corresponda a cada mecánica. Calcula las pulsaciones sobre la geometría actual del tablero y distingue los turnos consecutivos que reutilizan una casilla o un balón.
+- Al pausar desde el popup, detén las pulsaciones y cancela el resto del plan. Reanudar vuelve a activar la detección. Cerrar el minijuego durante la ronda o salir de Entreno también detiene el plan.
 
-- Empieza por Paradas o Muros. Comprueba si el tablero usa elementos HTML o canvas e identifica qué cambio visible confirma que el juego registró una pulsación.
-- Comparte la detección entre modalidades cuando la estructura observada en el juego coincida. Calcula las posiciones con respecto al área de juego actual y distingue los turnos consecutivos que reutilizan el mismo elemento.
-- Haz que la parada, el fin de ronda y la salida del minijuego cancelen cualquier pulsación pendiente.
-- Registra en `tests/manual/` el resultado observado para cada modalidad, las comprobaciones con dos tamaños de ventana y el comportamiento al detener la extensión o cerrar el minijuego. Usa los criterios de aceptación de la especificación.
+## Skills
 
-## Uso de skills
+Lee el `SKILL.md` de la skill que corresponda a la tarea.
 
-Antes de aplicar una skill, localiza y lee su `SKILL.md` en el catálogo de la sesión. Elige la skill según el trabajo que se vaya a hacer.
-
-| Skill | Cuándo y cómo usarla |
+| Skill instalada | Cuándo usarla en este proyecto |
 | --- | --- |
-| `webapp-testing` | Cuando haya código del popup o de los detectores que se pueda ejecutar localmente. Usa Playwright con una página de prueba que reproduzca los estados observados del minijuego. Comprueba el inicio y la parada, los turnos consecutivos, ambos sentidos de la barra y el cambio de tamaño. Revisa la consola si falla una prueba. |
-| `web-design-guidelines` | Cuando se solicite una revisión del popup. Revisa el código de la interfaz y comprueba el uso con teclado, la visibilidad del foco, el contraste y que el estado de la automatización sea comprensible. |
-| `security-best-practices` | Cuando se solicite expresamente una revisión de seguridad o ayuda para implementar la extensión de forma segura. Revisa el JavaScript o TypeScript, incluidos los permisos y orígenes del manifiesto, los mensajes entre el popup y el script de contenido y el tratamiento de los datos de la página. |
+| `webapp-testing` | Para probar en local el planificador, el popup o los detectores con Playwright. Reproduce los estados observados del juego y revisa la consola si falla una prueba. |
+| `web-design-guidelines` | Para revisiones de interfaz o accesibilidad. Comprueba el teclado, el foco, el contraste y la claridad del progreso en el popup y el diálogo del planificador. |
+| `security-best-practices` | Cuando se pida expresamente una revisión de seguridad o ayuda para implementar una función de forma segura. Revisa los orígenes y permisos del manifiesto, los mensajes del popup y los datos leídos de la página. |
+| `git-commit` | Cuando el usuario pida crear un commit o dividir los cambios en varios. Revisa el diff y agrupa los archivos por cambio funcional. Usa Conventional Commits, por ejemplo `feat(entreno): muestra la estadística de cada modalidad`. Si solo se pide un mensaje, responde con la propuesta. |
+| `find-skills` | Cuando el usuario pida buscar una skill. Comprueba su nombre, procedencia y adecuación a la tarea antes de recomendarla. |
 
-La inspección inicial del juego se realiza con las herramientas del navegador. Registra en `tests/manual/` qué comportamientos se comprobaron en local y cuáles se confirmaron en PokeSoccer. Para validar una modalidad, completa una ronda en el juego y comprueba el resultado que muestra.
+## Verificación
+
+- Para cambios en detectores, prueba las modalidades afectadas en dos tamaños de ventana. Comprueba los turnos repetidos, las pulsaciones en ambos sentidos de la barra y el cese de las pulsaciones al pausar o cerrar la ronda, según la mecánica.
+- Para cambios en el planificador, incluye dos Pokémon del mismo nombre con valores distintos, uno omitido y otro que ya entrenó. Comprueba las seis estadísticas con teclado y ratón y ejecuta dos asignaciones consecutivas con modalidades distintas.
+- Inspecciona los controles del juego con las herramientas del navegador. Registra el entorno, el resultado y el tamaño de ventana en `tests/manual/`. Para confirmar una modalidad o un plan en PokeSoccer, completa la ronda o la secuencia en el juego y anota el resultado que muestra.

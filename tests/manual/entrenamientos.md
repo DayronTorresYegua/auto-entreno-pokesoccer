@@ -1,5 +1,13 @@
 # Verificación de entrenamientos
 
+## Planificador de plantilla
+
+En una partida de invitado de PokeSoccer 1.1.259 se inspeccionó la pantalla Entreno con once jugadores. Dos Dugtrio tenían identificadores distintos. Al seleccionar un jugador aparecieron las seis modalidades. En una ronda manual de Paradas sin pulsaciones, el juego mostró 0/10 y «Volver al entrenamiento». Tras volver, el jugador figuraba deshabilitado al final de la lista.
+
+En Brave con Playwright se reprodujeron esos controles en local a 800 × 720 y 1280 × 720. En ambos tamaños el plan mostró cuatro filas, bloqueó la de un jugador indisponible y completó dos rondas consecutivas con jugadores del mismo nombre, uno en Paradas y otro en Muro. El jugador omitido quedó sin entrenar. La prueba reutilizó la misma casilla en dos turnos consecutivos. También se comprobó que pausar desde el popup (orden simulada), salir de Entreno antes de abrir la ronda y cerrar el minijuego durante la ronda detienen el plan.
+
+Queda pendiente ejecutar un plan completo con la extensión cargada en una partida real y comprobar las mejoras que registra el juego.
+
 ## Prueba local en Brave
 
 Se ejecutaron los tres controladores de entrenamiento del cliente web 1.1.256 en páginas locales con Playwright. La prueba usó el script de contenido de la extensión, estilos simplificados, mensajes simulados del popup y un marcador local.

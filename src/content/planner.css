@@ -1,0 +1,36 @@
+.ps-plan-controls, .ps-plan-dialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+  margin-block: 1rem;
+}
+.ps-plan-controls [hidden] { display: none; }
+.ps-plan-dialog {
+  box-sizing: border-box;
+  margin: auto;
+  width: min(36rem, 94vw);
+  max-height: 85dvh;
+  padding: 1.25rem;
+  border: 1px solid #536173;
+  border-radius: .75rem;
+  background: #18212e;
+  color: #fff;
+  color-scheme: dark;
+  overflow: auto;
+}
+.ps-plan-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.ps-plan-dialog label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-block: .6rem;
+  border-bottom: 1px solid #465260;
+}
+.ps-plan-dialog small { display: block; color: #c4cfda; }
+.ps-plan-dialog select, .ps-plan-dialog button, .ps-plan-controls button {
+  padding: .5rem .75rem;
+  font: inherit;
+}

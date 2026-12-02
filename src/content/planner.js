@@ -1,0 +1,194 @@
+function createTrainingPlanner(isEnabled) {
+  const modes = new Map([
+    ['VEL', 'Atrapa balones'], ['REG', 'Slalom'], ['PAR', 'Paradas'],
+    ['DEF', 'Muro'], ['ATQ', 'Tiros libres'], ['PAS', 'Pases precisos']
+  ]);
+  const stats = {VEL: 'Velocidad', REG: 'Regate', PAR: 'Paradas', DEF: 'Defensa', ATQ: 'Ataque', PAS: 'Pase'};
+  let plan = null;
+  let dialog = null;
+  let notice = '';
+  let timer;
+
+  function button(label, action) {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.textContent = label;
+    node.addEventListener('click', action);
+    return node;
+  }
+
+  const controls = document.createElement('div');
+  controls.className = 'ps-plan-controls';
+  const open = button('Planificar entreno', edit);
+  const cancelButton = button('Cancelar plan', () => finish('Plan cancelado.'));
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+  controls.append(open, cancelButton, status);
+
+  function progress() {
+    if (!plan) return '';
+    const {entries, index} = plan;
+    return `${index + 1}/${entries.length} · ${entries[index].name} · ${modes.get(entries[index].mode)}`;
+  }
+
+  function finish(reason) {
+    if (plan) notice = `${reason} Completados: ${plan.completed} de ${plan.entries.length}.`;
+    plan = null;
+    dialog?.close();
+    render();
+  }
+
+  function render() {
+    open.hidden = Boolean(plan);
+    cancelButton.hidden = !plan;
+    const msg = progress() || notice;
+    if (status.textContent !== msg) status.textContent = msg;
+  }
+
+  function edit() {
+    if (dialog || plan) return;
+    const screen = controls.parentElement;
+    dialog = document.createElement('dialog');
+    dialog.className = 'ps-plan-dialog';
+    dialog.setAttribute('aria-labelledby', 'ps-plan-title');
+    const heading = document.createElement('h2');
+    heading.id = 'ps-plan-title';
+    heading.textContent = 'Planificar entreno';
+    const list = document.createElement('div');
+    const choices = [];
+    for (const row of screen.querySelectorAll('#trList button[data-tp]')) {
+      const name = row.querySelector('b').textContent.trim();
+      const label = document.createElement('label');
+      const caption = document.createElement('span');
+      caption.textContent = name;
+      const details = document.createElement('small');
+      details.textContent = row.querySelector('small')?.textContent || '';
+      caption.append(details);
+      const select = document.createElement('select');
+      select.disabled = row.disabled;
+      select.add(new Option(row.disabled ? 'No disponible' : 'Omitir', ''));
+      if (!row.disabled) {
+        for (const [value, title] of modes) {
+          select.add(new Option(`${title} — ${stats[value]}: sin dato`, value));
+        }
+        const id = CSS.escape(row.dataset.tp);
+        function refreshStats() {
+          const selector = `#trList button[data-tp="${id}"]`;
+          const player = screen.querySelector(selector);
+          if (player && !player.disabled && !player.matches('.nat')) player.click();
+          const selected = screen.querySelector(selector)?.matches('.nat:not(:disabled)');
+          for (const option of select.options) {
+            if (!option.value) continue;
+            const stat = selected && screen.querySelector(`#trPick [data-ts="${option.value}"] small`)?.textContent.trim();
+            option.label = `${modes.get(option.value)} — ${stat || stats[option.value] + ': sin dato'}`;
+          }
+        }
+        select.addEventListener('focus', refreshStats);
+        select.addEventListener('pointerdown', refreshStats);
+      }
+      choices.push({id: row.dataset.tp, name, select});
+      label.append(caption, select);
+      list.append(label);
+    }
+    if (!choices.length) list.textContent = 'La plantilla está vacía.';
+    const begin = button('Comenzar entrenamiento', () => {
+      const entries = choices.filter(c => c.select.value).map(c => ({
+        id: c.id, name: c.name, mode: c.select.value
+      }));
+      if (!isEnabled() || !entries.length || plan) return;
+      dialog.close();
+      plan = {entries, index: 0, completed: 0, phase: 'choose'};
+      render();
+      tick();
+    });
+    begin.disabled = true;
+    list.addEventListener('change', () => {
+      begin.disabled = !choices.some(c => c.select.value);
+    });
+    const actions = document.createElement('footer');
+    actions.append(button('Cerrar', () => dialog.close()), begin);
+    dialog.append(heading, list, actions);
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      dialog = null;
+    }, {once: true});
+    screen.append(dialog);
+    dialog.showModal();
+  }
+
+  function next(completed) {
+    if (completed) plan.completed++;
+    if (++plan.index === plan.entries.length) {
+      finish('Plan terminado.');
+    } else {
+      plan.phase = 'choose';
+      render();
+    }
+  }
+
+  function tick() {
+    const screen = document.querySelector('#s-train');
+    if (!screen?.checkVisibility() || !isEnabled()) {
+      if (plan || dialog?.open) finish('Plan detenido.');
+      controls.remove();
+      return;
+    }
+    if (controls.parentElement !== screen) {
+      const title = screen.querySelector('.stitle');
+      if (!title) return;
+      title.after(controls);
+      render();
+    }
+    if (!plan) return;
+    const entry = plan.entries[plan.index];
+    const overlay = document.querySelector('#ovin');
+    const inOverlay = overlay?.checkVisibility();
+    const result = overlay?.querySelector('#trOk');
+    const board = overlay?.querySelector('#sg, #arena, #kg');
+    if (plan.phase === 'round') {
+      if (inOverlay && result?.checkVisibility()) {
+        plan.phase = 'return';
+        plan.deadline = Date.now() + 5000;
+        result.click();
+      } else if (!inOverlay || !board?.checkVisibility()) {
+        finish('Se ha cerrado el minijuego.');
+      }
+      return;
+    }
+    if (plan.phase === 'return' && !inOverlay) return next(true);
+    if (plan.phase === 'opening' && inOverlay && board?.checkVisibility()) {
+      plan.phase = 'round';
+      return;
+    }
+    if (plan.phase !== 'choose' && Date.now() > plan.deadline) {
+      return finish('El juego no ha confirmado el paso.');
+    }
+    if (inOverlay) {
+      if (plan.phase === 'choose' || plan.phase === 'mode') finish('Hay otra ventana abierta.');
+      return;
+    }
+    const row = screen.querySelector(`#trList button[data-tp="${CSS.escape(entry.id)}"]`);
+    if (plan.phase === 'choose') {
+      if (!row || row.disabled) return next(false);
+      plan.phase = 'mode';
+      plan.deadline = Date.now() + 5000;
+      row.click();
+    } else if (plan.phase === 'mode' && row?.matches('.nat:not(:disabled)')) {
+      const mode = screen.querySelector(`#trPick button[data-ts="${entry.mode}"]`);
+      if (mode?.checkVisibility() && !mode.disabled) {
+        plan.phase = 'opening';
+        plan.deadline = Date.now() + 5000;
+        mode.click();
+      }
+    }
+  }
+
+  function watch() {
+    clearInterval(timer);
+    timer = setInterval(tick, 200);
+  }
+  window.addEventListener('pagehide', () => clearInterval(timer));
+  window.addEventListener('pageshow', watch);
+  watch();
+  return {progress, cancel: () => finish('Plan detenido.')};
+}

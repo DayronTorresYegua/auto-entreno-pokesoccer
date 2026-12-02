@@ -5,6 +5,7 @@
   let message = waiting;
   let enabled = true;
   const observer = new MutationObserver(start);
+  const planner = createTrainingPlanner(() => enabled);
 
   function watch() {
     if (!enabled) return;
@@ -64,20 +65,21 @@
         }
         balls = visible;
       } else if (turn.textContent !== previousTurn) {
+        const currentTurn = turn.textContent;
         let target = board.querySelector('[data-sz].aim:not(.miss)');
         if (board.id === 'kg') {
           const sight = board.querySelector('#ks')?.getBoundingClientRect();
           const marker = board.querySelector('#kt');
           const zone = marker?.getBoundingClientRect();
-          if (sightTurn === turn.textContent && sight && zone && marker.style.width && zone.width > 0) {
+          if (sightTurn === currentTurn && sight && zone && marker.style.width && zone.width > 0) {
             const center = sight.left + sight.width / 2;
             if (Math.abs(center - (zone.left + zone.width / 2)) <= zone.width / 4) {
               target = panel.querySelector('#kGo');
             }
           }
         }
-        sightTurn = turn.textContent;
-        if (target && press(target)) previousTurn = turn.textContent;
+        sightTurn = currentTurn;
+        if (target && press(target)) previousTurn = currentTurn;
       }
       frame = requestAnimationFrame(tick);
     }
@@ -93,11 +95,13 @@
       enabled = false;
       observer.disconnect();
       stop('En pausa');
+      planner.cancel();
     }
-    respond({enabled, running, message});
+    respond({enabled, running, message: planner.progress() || message});
   });
   window.addEventListener('pagehide', () => {
     observer.disconnect();
+    planner.cancel();
     stop(enabled ? waiting : 'En pausa');
   });
   window.addEventListener('pageshow', event => {
