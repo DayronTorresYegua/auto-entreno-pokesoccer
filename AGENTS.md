@@ -38,3 +38,7 @@ Lee el `SKILL.md` de la skill que corresponda a la tarea.
 - Para cambios en detectores, prueba las modalidades afectadas en dos tamaños de ventana. Comprueba los turnos repetidos, las pulsaciones en ambos sentidos de la barra y el cese de las pulsaciones al pausar o cerrar la ronda, según la mecánica.
 - Para cambios en el planificador, incluye dos Pokémon del mismo nombre con valores distintos, uno omitido y otro que ya entrenó. Comprueba las seis estadísticas con teclado y ratón y ejecuta dos asignaciones consecutivas con modalidades distintas.
 - Inspecciona los controles del juego con las herramientas del navegador. Registra el entorno, el resultado y el tamaño de ventana en `tests/manual/`. Para confirmar una modalidad o un plan en PokeSoccer, completa la ronda o la secuencia en el juego y anota el resultado que muestra.
+
+## Documentación de funcionalidades
+
+Con cada funcionalidad nueva, actualiza `GUIA.md` con los pasos de uso y actualiza `INSTALATION.md` cuando cambien los pasos o los requisitos de instalación. Mantén en `README.md` un resumen del proyecto y enlaces a ambas guías.
