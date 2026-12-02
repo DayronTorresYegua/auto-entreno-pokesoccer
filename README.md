@@ -18,7 +18,7 @@ Desde **Entreno**, elige un Pokémon y abre un minijuego. Con la extensión acti
 
 Pulsa **Planificar entreno** para ver toda la plantilla. Cada desplegable muestra las modalidades, la estadística que mejora cada una y el valor actual de ese Pokémon. Puedes elegir **Omitir** para saltarte un jugador. Los que ya entrenaron esa jornada aparecen deshabilitados.
 
-Si quieres rellenar el plan de una vez, pulsa **Realizar entreno recomendado**. La extensión busca la estadística más baja entre las prioritarias para cada posición. Por ejemplo, para un delantero centro compara Ataque y Regate. Puedes ajustar las selecciones antes de empezar.
+Si quieres rellenar el plan de una vez, pulsa **Realizar entreno recomendado**. La extensión busca la estadística más baja entre las prioritarias para cada posición que aún puedan mejorar. Si ninguna prioritaria puede mejorar, busca entre las demás. Si todas están al máximo, selecciona **Omitir**. Por ejemplo, para un delantero centro compara Ataque y Regate. Puedes ajustar las selecciones antes de empezar.
 
 Pulsa **Comenzar entrenamiento** y mantén visible la pestaña. La extensión completa las rondas en orden y muestra el progreso en el popup. Desde ahí puedes **Pausar** para detener las pulsaciones y cancelar las rondas pendientes. **Reanudar** vuelve a activar la detección de minijuegos.
 

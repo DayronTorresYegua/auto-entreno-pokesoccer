@@ -1,3 +1,8 @@
+function visibleTrainingBoard(panel) {
+  return Array.from(panel?.querySelectorAll('#sg, #arena, #kg') || [])
+    .find(board => board.checkVisibility());
+}
+
 function createTrainingPlanner(isEnabled) {
   const modes = new Map([
     ['VEL', 'Atrapa balones'], ['REG', 'Slalom'], ['PAR', 'Paradas'],
@@ -87,10 +92,13 @@ function createTrainingPlanner(isEnabled) {
           const values = new Map();
           for (const option of select.options) {
             if (!option.value) continue;
-            const stat = selected && screen.querySelector(`#trPick [data-ts="${option.value}"] small`)?.textContent.trim();
+            const mode = selected && screen.querySelector(`#trPick button[data-ts="${option.value}"]`);
+            const stat = mode && mode.querySelector('small')?.textContent.trim();
             option.label = `${modes.get(option.value)} — ${stat || stats[option.value] + ': sin dato'}`;
             const number = stat && stat.match(/:\s*(\d+)\s*$/);
-            if (number) values.set(option.value, Number(number[1]));
+            if (number && !mode.disabled && Number(number[1]) < 99) {
+              values.set(option.value, Number(number[1]));
+            }
           }
           return values;
         }
@@ -98,10 +106,12 @@ function createTrainingPlanner(isEnabled) {
           const values = refreshStats();
           const position = details.textContent.trim().split(/[\s·]+/)[0];
           const preferred = screen.querySelector('#trPick .rec[data-ts]')?.dataset.ts;
-          const candidates = priorities[position] || Array.from(modes.keys());
-          const ranked = candidates.filter(mode => values.has(mode)).sort((a, b) =>
+          const eligible = Array.from(values.keys());
+          const positional = (priorities[position] || []).filter(mode => values.has(mode));
+          const candidates = positional.length ? positional : eligible;
+          const ranked = candidates.sort((a, b) =>
             values.get(a) - values.get(b) || Number(b === preferred) - Number(a === preferred));
-          select.value = ranked[0] || (values.has(preferred) ? preferred : '');
+          select.value = ranked[0] || '';
         });
         select.addEventListener('focus', refreshStats);
         select.addEventListener('pointerdown', refreshStats);
@@ -153,7 +163,7 @@ function createTrainingPlanner(isEnabled) {
 
   function tick() {
     const screen = document.querySelector('#s-train');
-    if (!screen?.checkVisibility() || !isEnabled()) {
+    if (!screen || !isEnabled() || (!plan && !screen.checkVisibility())) {
       if (plan || dialog?.open) finish('Plan detenido.');
       controls.remove();
       return;
@@ -169,15 +179,16 @@ function createTrainingPlanner(isEnabled) {
     const overlay = document.querySelector('#ovin');
     const inOverlay = overlay?.checkVisibility();
     const result = overlay?.querySelector('#trOk');
-    const board = overlay?.querySelector('#sg, #arena, #kg');
+    const board = visibleTrainingBoard(overlay);
+    if ((plan.phase === 'opening' || plan.phase === 'round') &&
+        inOverlay && result?.checkVisibility()) {
+      plan.phase = 'return';
+      plan.deadline = Date.now() + 5000;
+      result.click();
+      return;
+    }
     if (plan.phase === 'round') {
-      if (inOverlay && result?.checkVisibility()) {
-        plan.phase = 'return';
-        plan.deadline = Date.now() + 5000;
-        result.click();
-      } else if (!inOverlay || !board?.checkVisibility()) {
-        finish('Se ha cerrado el minijuego.');
-      }
+      if (!inOverlay || !board?.checkVisibility()) finish('Se ha cerrado el minijuego.');
       return;
     }
     if (plan.phase === 'return' && !inOverlay) return next(true);
@@ -192,6 +203,7 @@ function createTrainingPlanner(isEnabled) {
       if (plan.phase === 'choose' || plan.phase === 'mode') finish('Hay otra ventana abierta.');
       return;
     }
+    if (!screen.checkVisibility()) return finish('Se ha cerrado Entreno.');
     const row = screen.querySelector(`#trList button[data-tp="${CSS.escape(entry.id)}"]`);
     if (plan.phase === 'choose') {
       if (!row || row.disabled) return next(false);

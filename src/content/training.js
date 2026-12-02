@@ -23,12 +23,18 @@
   }
 
   function press(element) {
-    const rect = element.getBoundingClientRect();
+    if (element.matches(':disabled')) return false;
+    let rect = element.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= innerHeight || rect.right <= 0 || rect.left >= innerWidth) {
+      element.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
+      rect = element.getBoundingClientRect();
+    }
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
-    if (!element.contains(document.elementFromPoint(x, y))) return false;
-    element.dispatchEvent(new PointerEvent('pointerdown', {
-      bubbles: true, cancelable: true, clientX: x, clientY: y,
+    const target = document.elementFromPoint(x, y);
+    if (!element.contains(target)) return false;
+    target.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y,
       pointerType: 'mouse', isPrimary: true, buttons: 1
     }));
     return true;
@@ -37,21 +43,21 @@
   function start() {
     if (!enabled || running) return;
     const panel = document.querySelector('#ovin');
-    const board = panel?.querySelector('#sg, #arena, #kg');
-    const turn = panel?.querySelector('#gT');
-    if (!board || !turn || !board.checkVisibility() || panel.querySelector('#trOk')) {
+    const board = visibleTrainingBoard(panel);
+    if (!board?.checkVisibility() || panel.querySelector('#trOk')?.checkVisibility()) {
       message = waiting;
       return;
     }
     observer.disconnect();
     let previousTurn = null;
-    let sightTurn = null;
+    let observedKickTurn;
+    let lastSightPosition;
     let balls = new Map();
     running = true;
     message = 'Entrenamiento en curso';
 
     function tick() {
-      if (!board.isConnected || !turn.isConnected || !board.checkVisibility() || panel.querySelector('#trOk')) {
+      if (!board.isConnected || !board.checkVisibility() || panel.querySelector('#trOk')?.checkVisibility()) {
         stop(waiting);
         watch();
         return;
@@ -64,21 +70,33 @@
           if (balls.get(ball) === position || press(ball)) visible.set(ball, position);
         }
         balls = visible;
-      } else if (turn.textContent !== previousTurn) {
-        const currentTurn = turn.textContent;
-        let target = board.querySelector('[data-sz].aim:not(.miss)');
-        if (board.id === 'kg') {
-          const sight = board.querySelector('#ks')?.getBoundingClientRect();
-          const marker = board.querySelector('#kt');
-          const zone = marker?.getBoundingClientRect();
-          if (sightTurn === currentTurn && sight && zone && marker.style.width && zone.width > 0) {
-            const center = sight.left + sight.width / 2;
-            if (Math.abs(center - (zone.left + zone.width / 2)) <= zone.width / 4) {
-              target = panel.querySelector('#kGo');
-            }
-          }
+      } else if (board.id === 'kg') {
+        const currentTurn = panel.querySelector('#gT')?.textContent;
+        const sight = board.querySelector('#ks');
+        const zone = board.querySelector('#kt');
+        const position = parseFloat(sight?.style.left);
+        const center = parseFloat(zone?.style.left);
+        const width = parseFloat(zone?.style.width);
+        // El juego actualiza el turno antes de dibujar la nueva posición de la mira.
+        const moving = observedKickTurn === currentTurn && Number.isFinite(lastSightPosition) &&
+          position !== lastSightPosition;
+        const shoot = panel.querySelector('#kGo');
+        if (moving && currentTurn && currentTurn !== previousTurn && shoot?.checkVisibility() &&
+            !shoot.disabled && width > 0 && Math.abs(position - center) <= width / 2) {
+          previousTurn = currentTurn;
+          shoot.dispatchEvent(new PointerEvent('pointerdown', {
+            bubbles: true, cancelable: true, pointerType: 'mouse', isPrimary: true, buttons: 1
+          }));
         }
-        sightTurn = currentTurn;
+        observedKickTurn = currentTurn;
+        lastSightPosition = position;
+      } else {
+        const currentTurn = panel.querySelector('#gT')?.textContent;
+        if (currentTurn === undefined || currentTurn === previousTurn) {
+          frame = requestAnimationFrame(tick);
+          return;
+        }
+        const target = board.querySelector('[data-sz].aim:not(.miss)');
         if (target && press(target)) previousTurn = currentTurn;
       }
       frame = requestAnimationFrame(tick);
