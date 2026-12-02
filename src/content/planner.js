@@ -4,6 +4,12 @@ function createTrainingPlanner(isEnabled) {
     ['DEF', 'Muro'], ['ATQ', 'Tiros libres'], ['PAS', 'Pases precisos']
   ]);
   const stats = {VEL: 'Velocidad', REG: 'Regate', PAR: 'Paradas', DEF: 'Defensa', ATQ: 'Ataque', PAS: 'Pase'};
+  const priorities = {
+    POR: ['PAR', 'PAS'], DFC: ['DEF', 'VEL'], LI: ['DEF', 'VEL', 'PAS'],
+    LD: ['DEF', 'VEL', 'PAS'], MCD: ['DEF', 'PAS'], MC: ['PAS', 'REG'],
+    MCO: ['PAS', 'REG', 'ATQ'], EI: ['VEL', 'REG', 'ATQ'],
+    ED: ['VEL', 'REG', 'ATQ'], DC: ['ATQ', 'REG']
+  };
   let plan = null;
   let dialog = null;
   let notice = '';
@@ -56,6 +62,7 @@ function createTrainingPlanner(isEnabled) {
     heading.textContent = 'Planificar entreno';
     const list = document.createElement('div');
     const choices = [];
+    const recommend = [];
     for (const row of screen.querySelectorAll('#trList button[data-tp]')) {
       const name = row.querySelector('b').textContent.trim();
       const label = document.createElement('label');
@@ -77,12 +84,25 @@ function createTrainingPlanner(isEnabled) {
           const player = screen.querySelector(selector);
           if (player && !player.disabled && !player.matches('.nat')) player.click();
           const selected = screen.querySelector(selector)?.matches('.nat:not(:disabled)');
+          const values = new Map();
           for (const option of select.options) {
             if (!option.value) continue;
             const stat = selected && screen.querySelector(`#trPick [data-ts="${option.value}"] small`)?.textContent.trim();
             option.label = `${modes.get(option.value)} — ${stat || stats[option.value] + ': sin dato'}`;
+            const number = stat && stat.match(/:\s*(\d+)\s*$/);
+            if (number) values.set(option.value, Number(number[1]));
           }
+          return values;
         }
+        recommend.push(() => {
+          const values = refreshStats();
+          const position = details.textContent.trim().split(/[\s·]+/)[0];
+          const preferred = screen.querySelector('#trPick .rec[data-ts]')?.dataset.ts;
+          const candidates = priorities[position] || Array.from(modes.keys());
+          const ranked = candidates.filter(mode => values.has(mode)).sort((a, b) =>
+            values.get(a) - values.get(b) || Number(b === preferred) - Number(a === preferred));
+          select.value = ranked[0] || (values.has(preferred) ? preferred : '');
+        });
         select.addEventListener('focus', refreshStats);
         select.addEventListener('pointerdown', refreshStats);
       }
@@ -107,7 +127,12 @@ function createTrainingPlanner(isEnabled) {
     });
     const actions = document.createElement('footer');
     actions.append(button('Cerrar', () => dialog.close()), begin);
-    dialog.append(heading, list, actions);
+    const fill = button('Realizar entreno recomendado', () => {
+      for (const assign of recommend) assign();
+      begin.disabled = !choices.some(c => c.select.value);
+    });
+    fill.disabled = !recommend.length;
+    dialog.append(heading, fill, list, actions);
     dialog.addEventListener('close', () => {
       dialog.remove();
       dialog = null;
