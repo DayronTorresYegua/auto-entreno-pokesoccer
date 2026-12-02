@@ -1,0 +1,27 @@
+# Configuración local y credenciales
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editores y sistema operativo
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Dependencias, registros y resultados de pruebas
+node_modules/
+*.log
+/test-results/
+/playwright-report/
+
+# Paquetes generados de la extensión
+/dist/
+*.crx
+/*.zip

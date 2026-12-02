@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "PokeSoccer · Entrenamientos",
+  "version": "0.2.0",
+  "description": "Completa el entrenamiento abierto en PokeSoccer.",
+  "action": { "default_popup": "src/popup/popup.html" },
+  "content_scripts": [{
+    "matches": ["https://pokesoccer.com/*", "https://www.pokesoccer.com/*"],
+    "run_at": "document_start",
+    "js": ["src/content/training.js"]
+  }]
+}
