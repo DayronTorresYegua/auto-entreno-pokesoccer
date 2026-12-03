@@ -56,6 +56,30 @@ function createTrainingPlanner(isEnabled) {
     if (status.textContent !== msg) status.textContent = msg;
   }
 
+  function availableLineModes(screen, line, id) {
+    const buttons = [...line.querySelectorAll('button[data-tst]:enabled')];
+    const original = buttons.find(button => button.getAttribute('aria-pressed') === 'true');
+    const start = `#trLines button[data-tl="${CSS.escape(id)}"]:enabled`;
+    const available = [];
+
+    function selectMode(button) {
+      const selector = `#trLines button[data-tst="${CSS.escape(button.dataset.tst)}"]:enabled`;
+      const current = screen.querySelector(selector);
+      if (current?.getAttribute('aria-pressed') !== 'true') current?.click();
+      return screen.querySelector(selector)?.getAttribute('aria-pressed') === 'true';
+    }
+
+    // The game updates the start button for the selected stat and rebuilds the line controls.
+    for (const button of buttons) {
+      const mode = button.dataset.tst.split(':')[1];
+      if (modes.has(mode) && selectMode(button) && screen.querySelector(start)) {
+        available.push({mode, preferred: Boolean(button.querySelector('[aria-label="Recomendado"]'))});
+      }
+    }
+    if (original) selectMode(original);
+    return available;
+  }
+
   function edit() {
     if (dialog || plan) return;
     const screen = controls.parentElement;
@@ -68,6 +92,34 @@ function createTrainingPlanner(isEnabled) {
     const list = document.createElement('div');
     const choices = [];
     const recommend = [];
+    for (const line of screen.querySelectorAll('#trLines .trL')) {
+      const start = line.querySelector('button[data-tl]');
+      const heading = line.querySelector('h3');
+      if (!heading) continue;
+      const name = heading.firstChild.textContent.trim();
+      const label = document.createElement('label');
+      const caption = document.createElement('span');
+      caption.textContent = name;
+      const details = document.createElement('small');
+      details.textContent = [...line.querySelectorAll('.trLp span[title]')]
+        .map(player => player.title).join(', ') || line.querySelector('.trLp')?.textContent.trim();
+      caption.append(details);
+      const select = document.createElement('select');
+      const available = start ? availableLineModes(screen, line, start.dataset.tl) : [];
+      select.disabled = !available.length;
+      select.add(new Option(select.disabled ? 'No disponible' : 'Omitir', ''));
+      if (!select.disabled) {
+        for (const {mode} of available) {
+          select.add(new Option(`${modes.get(mode)} — ${stats[mode]}`, mode));
+        }
+        recommend.push(() => {
+          select.value = (available.find(option => option.preferred) || available[0]).mode;
+        });
+        choices.push({id: start.dataset.tl, name, select, byLine: true});
+      }
+      label.append(caption, select);
+      list.append(label);
+    }
     for (const row of screen.querySelectorAll('#trList button[data-tp]')) {
       const name = row.querySelector('b').textContent.trim();
       const label = document.createElement('label');
@@ -120,10 +172,10 @@ function createTrainingPlanner(isEnabled) {
       label.append(caption, select);
       list.append(label);
     }
-    if (!choices.length) list.textContent = 'La plantilla está vacía.';
+    if (!list.childElementCount) list.textContent = 'La plantilla está vacía.';
     const begin = button('Comenzar entrenamiento', () => {
       const entries = choices.filter(c => c.select.value).map(c => ({
-        id: c.id, name: c.name, mode: c.select.value
+        id: c.id, name: c.name, mode: c.select.value, byLine: c.byLine
       }));
       if (!isEnabled() || !entries.length || plan) return;
       dialog.close();
@@ -191,7 +243,8 @@ function createTrainingPlanner(isEnabled) {
       if (!inOverlay || !board?.checkVisibility()) finish('Se ha cerrado el minijuego.');
       return;
     }
-    if (plan.phase === 'return' && !inOverlay) return next(true);
+    if (plan.phase === 'return' && screen.checkVisibility() &&
+        (!inOverlay || !result?.checkVisibility())) return next(true);
     if (plan.phase === 'opening' && inOverlay && board?.checkVisibility()) {
       plan.phase = 'round';
       return;
@@ -204,6 +257,23 @@ function createTrainingPlanner(isEnabled) {
       return;
     }
     if (!screen.checkVisibility()) return finish('Se ha cerrado Entreno.');
+    if (entry.byLine && (plan.phase === 'choose' || plan.phase === 'mode')) {
+      const line = CSS.escape(entry.id);
+      const mode = screen.querySelector(`#trLines button[data-tst="${line}:${entry.mode}"]:enabled`);
+      if (plan.phase === 'choose') {
+        if (!mode?.checkVisibility()) return next(false);
+        plan.phase = 'mode';
+        plan.deadline = Date.now() + 5000;
+        if (mode.getAttribute('aria-pressed') !== 'true') mode.click();
+      } else if (plan.phase === 'mode' && mode?.getAttribute('aria-pressed') === 'true') {
+        const start = screen.querySelector(`#trLines button[data-tl="${line}"]:enabled`);
+        if (!start?.checkVisibility()) return next(false);
+        plan.phase = 'opening';
+        plan.deadline = Date.now() + 5000;
+        start.click();
+      }
+      return;
+    }
     const row = screen.querySelector(`#trList button[data-tp="${CSS.escape(entry.id)}"]`);
     if (plan.phase === 'choose') {
       if (!row || row.disabled) return next(false);
