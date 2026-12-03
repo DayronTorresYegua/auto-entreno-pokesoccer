@@ -24,6 +24,10 @@ Pulsa **Comenzar entrenamiento** y mantén visible la pestaña. La extensión co
 
 Consulta los pasos completos y los controles en la [guía de uso](GUIA.md).
 
+### Formación
+
+**Equipar objetos recomendados** reparte el inventario entre titulares y reservas según su puesto, estadísticas y objetos exclusivos. Pulsa **+** en una carta para elegir su objeto individualmente.
+
 ### Tienda
 
 **Comprar x10** adquiere hasta diez unidades del objeto elegido. **Comprar toda la tienda** recorre el catálogo en orden y compra una unidad de cada artículo que puedas pagar. Esta segunda opción omite sobres y megapiedras e incluye el fósil y el cepillo sin activar **Descubrir fósil**.

@@ -33,3 +33,10 @@ Usa **Pausar** en el popup para detener las pulsaciones y cancelar las rondas pe
 - Pulsa **Comprar x10** junto al precio para comprar hasta diez unidades de ese objeto. Cada unidad cuesta lo mismo que con **Comprar**. Si el saldo solo alcanza para parte del lote, conservas las unidades adquiridas.
 - Pulsa **Comprar toda la tienda** para comprar una unidad de cada objeto que puedas pagar, en el orden de la tienda. Se omiten los sobres y las megapiedras. Se pueden comprar el fósil y el cepillo sin activar **Descubrir fósil**.
 - Consulta el resultado debajo de **Comprar toda la tienda**. El primer número indica las unidades adquiridas en esa operación y el segundo, las solicitadas. Por ejemplo, si pulsas **Comprar x10** y solo tienes saldo para una unidad, verás «Unidades compradas: 1 de 10».
+
+## Equipar objetos en Formación
+
+1. Abre **Formación** y pulsa **Equipar objetos recomendados**, debajo de **Mejor once**. El botón reparte los objetos del inventario entre titulares y reservas. El resumen indica cuántos jugadores llevan objeto y cuántos cambios se hicieron.
+2. Para elegir tú el objeto, pulsa **+** en la carta del jugador. También puedes abrir su ficha y pulsar **Añadir objeto**. Elige un objeto disponible en el selector del juego. Si dos jugadores comparten nombre, el botón actúa sobre la carta que has elegido.
+
+Para los titulares se valora el puesto que ocupan en el campo. Para las reservas se usa su posición natural. La extensión da prioridad a objetos exclusivos compatibles, como la **Gorra de Ash** para Pikachu de Ash. Para los objetos que suben estadísticas, calcula cuántos puntos aportan en ese puesto. También tiene en cuenta efectos como el de **Vida esfera** al jugar fuera de posición. Cuando hay pocas unidades, aplica primero el cambio con mayor mejora estimada. Conserva el objeto actual si la alternativa empata y respeta los objetos bloqueados. Las megapiedras y el orbe teracristal quedan fuera del reparto y del selector individual.

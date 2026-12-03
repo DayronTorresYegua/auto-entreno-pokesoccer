@@ -9,5 +9,11 @@
     "run_at": "document_start",
     "css": ["src/content/planner.css"],
     "js": ["src/content/planner.js", "src/content/training.js", "src/content/shop.js"]
+  }, {
+    "matches": ["https://pokesoccer.com/*", "https://www.pokesoccer.com/*"],
+    "run_at": "document_idle",
+    "world": "MAIN",
+    "css": ["src/content/formation.css"],
+    "js": ["src/content/formation.js"]
   }]
 }

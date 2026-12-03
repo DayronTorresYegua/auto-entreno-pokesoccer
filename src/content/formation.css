@@ -1,0 +1,24 @@
+.ps-card-item {
+  display: none;
+}
+
+@supports (position-anchor: --player) {
+  #s-squad .ps-card-item {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: anchor(center);
+    left: anchor(right);
+    translate: -100% -50%;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid white;
+    border-radius: 50%;
+    background: #193552;
+    color: white;
+    font: bold 18px/1 system-ui;
+    cursor: pointer;
+  }
+}
