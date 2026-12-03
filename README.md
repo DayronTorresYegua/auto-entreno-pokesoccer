@@ -1,6 +1,6 @@
 # Autoentreno para PokeSoccer
 
-Extensión para Chrome y Brave que completa los minijuegos de entrenamiento de PokeSoccer. Puedes automatizar una ronda individual o elegir qué estadística quieres mejorar en cada Pokémon de la plantilla y ejecutar el plan con un solo inicio.
+Extensión para Chrome y Brave que completa los minijuegos de entrenamiento de PokeSoccer. También añade compras por lote en la tienda. Puedes automatizar una ronda individual o elegir qué estadística quieres mejorar en cada Pokémon de la plantilla y ejecutar el plan con un solo inicio.
 
 ## Instalación rápida
 
@@ -24,6 +24,10 @@ Pulsa **Comenzar entrenamiento** y mantén visible la pestaña. La extensión co
 
 Consulta los pasos completos y los controles en la [guía de uso](GUIA.md).
 
+### Tienda
+
+**Comprar x10** adquiere hasta diez unidades del objeto elegido. **Comprar toda la tienda** recorre el catálogo en orden y compra una unidad de cada artículo que puedas pagar. Esta segunda opción omite sobres y megapiedras e incluye el fósil y el cepillo sin activar **Descubrir fósil**.
+
 ## Modalidades disponibles
 
 | Modalidad | Estadística que mejora |
@@ -39,6 +43,6 @@ Consulta cómo funciona cada minijuego en la [especificación de entrenamientos]
 
 ## Pruebas y contribuciones
 
-Las pruebas locales en Brave cubren las tres mecánicas de los minijuegos y el flujo del planificador. Para ver qué se probó en local, qué se observó en PokeSoccer y qué queda por comprobar, consulta el [registro de pruebas](tests/manual/entrenamientos.md).
+Las pruebas locales en Brave cubren las tres mecánicas de los minijuegos y el flujo del planificador. Para ver qué se probó en local, qué se observó en PokeSoccer y qué queda por comprobar, consulta los registros de [entrenamiento](tests/manual/entrenamientos.md) y [tienda](tests/manual/tienda.md).
 
-Si quieres informar de un fallo, indica el navegador, la versión de la extensión y la modalidad o el paso del plan en que ocurrió. Consulta la [guía de contribución](CONTRIBUTING.md).
+Si quieres informar de un fallo, indica el navegador, la versión de la extensión y el botón de compra, la modalidad o el paso del plan en que ocurrió. Consulta la [guía de contribución](CONTRIBUTING.md).

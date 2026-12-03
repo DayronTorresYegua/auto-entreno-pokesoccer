@@ -11,6 +11,6 @@
 
 1. Si instalaste desde el ZIP, descarga la versión nueva y copia sus archivos a la carpeta que cargaste. Si usas el repositorio local, aplica los cambios en esa misma carpeta.
 2. Ve a la página de extensiones del navegador y pulsa **Recargar** en la ficha de PokeSoccer.
-3. Recarga la pestaña del juego y vuelve a **Entreno**.
+3. Recarga la pestaña del juego. Para comprobar la actualización de la tienda, abre **Tienda** y busca **Comprar x10** junto al precio de un objeto.
 
-Consulta la [guía de uso](GUIA.md) para probar una ronda o planificar la plantilla.
+Consulta la [guía de uso](GUIA.md) para probar una ronda, planificar la plantilla o comprar en la tienda.

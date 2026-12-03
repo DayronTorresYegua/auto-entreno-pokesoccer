@@ -27,3 +27,9 @@ En **Tiros libres**, deja que la mira empiece a moverse. Desde el primer lanzami
 ## Detener el entrenamiento
 
 Usa **Pausar** en el popup para detener las pulsaciones y cancelar las rondas pendientes del plan. **Reanudar** vuelve a activar la detección de minijuegos. Para continuar con la plantilla, crea un nuevo plan con los Pokémon que sigan disponibles.
+
+## Comprar en la tienda
+
+- Pulsa **Comprar x10** junto al precio para comprar hasta diez unidades de ese objeto. Cada unidad cuesta lo mismo que con **Comprar**. Si el saldo solo alcanza para parte del lote, conservas las unidades adquiridas.
+- Pulsa **Comprar toda la tienda** para comprar una unidad de cada objeto que puedas pagar, en el orden de la tienda. Se omiten los sobres y las megapiedras. Se pueden comprar el fósil y el cepillo sin activar **Descubrir fósil**.
+- Consulta el resultado debajo de **Comprar toda la tienda**. El primer número indica las unidades adquiridas en esa operación y el segundo, las solicitadas. Por ejemplo, si pulsas **Comprar x10** y solo tienes saldo para una unidad, verás «Unidades compradas: 1 de 10».

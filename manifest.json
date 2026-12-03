@@ -8,6 +8,6 @@
     "matches": ["https://pokesoccer.com/*", "https://www.pokesoccer.com/*"],
     "run_at": "document_start",
     "css": ["src/content/planner.css"],
-    "js": ["src/content/planner.js", "src/content/training.js"]
+    "js": ["src/content/planner.js", "src/content/training.js", "src/content/shop.js"]
   }]
 }
